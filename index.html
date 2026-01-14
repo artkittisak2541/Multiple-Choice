@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ค้นหาสายการเรียนที่เหมาะกับคุณ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f7ff;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            background-image: linear-gradient(to bottom right, #e3f2fd, #f3e5f5);
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #4a6bff, #8a4fff);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .icon-header {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #ffd166;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .quiz-container {
+            display: none;
+        }
+        
+        .question {
+            margin-bottom: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            background-color: #f8f9ff;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .question h3 {
+            margin-bottom: 20px;
+            color: #4a6bff;
+            font-size: 1.3rem;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        
+        @media (min-width: 768px) {
+            .options {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        .option {
+            padding: 15px;
+            background-color: white;
+            border: 2px solid #e0e7ff;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            background-color: #f0f4ff;
+            border-color: #4a6bff;
+            transform: translateY(-3px);
+        }
+        
+        .option.selected {
+            background-color: #e3f2ff;
+            border-color: #4a6bff;
+            box-shadow: 0 5px 15px rgba(74, 107, 255, 0.2);
+        }
+        
+        .option-icon {
+            width: 40px;
+            height: 40px;
+            background-color: #e3f2ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: #4a6bff;
+            font-size: 1.2rem;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        #prevBtn {
+            background-color: #f0f4ff;
+            color: #4a6bff;
+        }
+        
+        #nextBtn, #startBtn, #restartBtn {
+            background-color: #4a6bff;
+            color: white;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:disabled {
+            background-color: #e0e0e0;
+            color: #a0a0a0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result-container {
+            display: none;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .result-icon {
+            font-size: 4rem;
+            color: #4a6bff;
+            margin-bottom: 20px;
+        }
+        
+        .result-title {
+            color: #4a6bff;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+        
+        .result-desc {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            line-height: 1.8;
+            text-align: left;
+            background-color: #f8f9ff;
+            padding: 25px;
+            border-radius: 15px;
+        }
+        
+        .recommendation {
+            background-color: #e3f2ff;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+            text-align: left;
+        }
+        
+        .recommendation h4 {
+            color: #4a6bff;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .intro-container {
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .intro-icon {
+            font-size: 4rem;
+            color: #4a6bff;
+            margin-bottom: 20px;
+        }
+        
+        .intro-text {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #e0e7ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 10px;
+            font-weight: bold;
+            color: #777;
+        }
+        
+        .step.active {
+            background-color: #4a6bff;
+            color: white;
+        }
+        
+        .step.completed {
+            background-color: #8a4fff;
+            color: white;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="icon-header">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <h1>ค้นหาสายการเรียนที่เหมาะกับคุณ</h1>
+            <p>แบบทดสอบสั้นๆ เพื่อช่วยคุณตัดสินใจเลือกสายการเรียนหรืออาชีพในอนาคต</p>
+        </header>
+        
+        <div class="content">
+            <!-- หน้าแนะนำ -->
+            <div class="intro-container" id="introContainer">
+                <div class="intro-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h2>ไม่รู้จะเรียนอะไรดี?</h2>
+                <p class="intro-text">
+                    แบบทดสอบนี้จะช่วยคุณค้นหาสายการเรียนที่เหมาะสมกับบุคลิกภาพและความถนัดของคุณ 
+                    โดยมีคำถามทั้งหมด 8 ข้อเกี่ยวกับนิสัยและความสนใจส่วนตัว 
+                    เมื่อตอบครบทุกข้อแล้วระบบจะวิเคราะห์และแนะนำสายการเรียนหรืออาชีพที่เหมาะกับคุณ พร้อมให้เหตุผลประกอบ
+                </p>
+                <button id="startBtn">เริ่มทำแบบทดสอบ</button>
+            </div>
+            
+            <!-- ส่วนแบบทดสอบ -->
+            <div class="quiz-container" id="quizContainer">
+                <div class="step-indicator" id="stepIndicator">
+                    <!-- Step indicators will be generated by JavaScript -->
+                </div>
+                
+                <div id="questionContainer">
+                    <!-- คำถามจะถูกแสดงที่นี่โดย JavaScript -->
+                </div>
+                
+                <div class="nav-buttons">
+                    <button id="prevBtn" disabled>ย้อนกลับ</button>
+                    <button id="nextBtn">ต่อไป</button>
+                </div>
+            </div>
+            
+            <!-- ส่วนผลลัพธ์ -->
+            <div class="result-container" id="resultContainer">
+                <div class="result-icon">
+                    <i class="fas fa-award"></i>
+                </div>
+                <h2 class="result-title">ผลการวิเคราะห์ของคุณ</h2>
+                <div id="resultContent">
+                    <!-- ผลลัพธ์จะถูกแสดงที่นี่โดย JavaScript -->
+                </div>
+                <button id="restartBtn">ทำแบบทดสอบอีกครั้ง</button>
+            </div>
+        </div>
+        
+        <footer>
+            <p>เว็บไซต์แนะแนวการศึกษา | โครงการนี้เป็นตัวอย่างสำหรับการเรียนรู้</p>
+        </footer>
+    </div>
+
+    <script>
+        // ข้อมูลคำถาม
+        const questions = [
+            {
+                question: "คุณชอบทำงานประเภทไหนมากที่สุด?",
+                options: [
+                    { text: "คิดวิเคราะห์ วางแผน แก้ปัญหาที่ซับซ้อน", type: "logic" },
+                    { text: "สร้างสรรค์ผลงาน ศิลปะ การออกแบบ", type: "creative" },
+                    { text: "ช่วยเหลือ ดูแล พูดคุยกับคนอื่น", type: "social" },
+                    { text: "ลงมือทำ สร้างสิ่งของ จัดการระบบ", type: "practical" }
+                ]
+            },
+            {
+                question: "วิชาไหนที่คุณทำได้ดีที่สุด?",
+                options: [
+                    { text: "คณิตศาสตร์ ฟิสิกส์", type: "logic" },
+                    { text: "ศิลปะ ภาษาไทย ภาษาต่างประเทศ", type: "creative" },
+                    { text: "สังคมศึกษา สุขศึกษา", type: "social" },
+                    { text: "การงานอาชีพ พลศึกษา", type: "practical" }
+                ]
+            },
+            {
+                question: "เวลาว่างคุณชอบทำอะไร?",
+                options: [
+                    { text: "เล่นเกมส์แก้ปัญหา อ่านหนังสือวิทยาศาสตร์", type: "logic" },
+                    { text: "วาดรูป เขียนบทความ แต่งเพลง", type: "creative" },
+                    { text: "พบปะเพื่อน ทำงานอาสา ช่วยเหลือผู้อื่น", type: "social" },
+                    { text: "สร้างสรรค์งานประดิษฐ์ ทดลองทำอาหาร", type: "practical" }
+                ]
+            },
+            {
+                question: "คุณคิดว่าตัวเองมีลักษณะนิสัยอย่างไร?",
+                options: [
+                    { text: "มีเหตุผล ช่างคิด มีระบบ", type: "logic" },
+                    { text: "อ่อนไหว จินตนาการสูง มีสุนทรียะ", type: "creative" },
+                    { text: "เข้าสังคมเก่ง เข้าใจผู้อื่น ชอบช่วยเหลือ", type: "social" },
+                    { text: "ลงมือทำจริง เน้นปฏิบัติ ชอบความชัดเจน", type: "practical" }
+                ]
+            },
+            {
+                question: "สถานการณ์แบบไหนที่คุณรู้สึกสบายใจที่สุด?",
+                options: [
+                    { text: "การแข่งขันที่ต้องใช้ตรรกะและความคิด", type: "logic" },
+                    { text: "แสดงออกทางศิลปะหรือความคิดสร้างสรรค์", type: "creative" },
+                    { text: "ทำงานเป็นทีมและช่วยเหลือซึ่งกันและกัน", type: "social" },
+                    { text: "ได้ลงมือปฏิบัติจริงและเห็นผลลัพธ์ชัดเจน", type: "practical" }
+                ]
+            },
+            {
+                question: "คุณคิดว่าความสามารถพิเศษของคุณคืออะไร?",
+                options: [
+                    { text: "คิดวิเคราะห์ได้ดี คำนวณเร็ว", type: "logic" },
+                    { text: "มีความคิดสร้างสรรค์ รู้สึกถึงศิลปะ", type: "creative" },
+                    { text: "เข้าอกเข้าใจคนอื่น โน้มน้าวจิตใจคนได้", type: "social" },
+                    { text: "มีทักษะในการลงมือทำ สร้างสิ่งของได้", type: "practical" }
+                ]
+            },
+            {
+                question: "คุณชอบทำงานกับอะไรมากที่สุด?",
+                options: [
+                    { text: "ข้อมูล ตัวเลข สูตร", type: "logic" },
+                    { text: "สีสัน ภาษา ดนตรี", type: "creative" },
+                    { text: "ผู้คน ความสัมพันธ์", type: "social" },
+                    { text: "เครื่องมือ อุปกรณ์ วัสดุ", type: "practical" }
+                ]
+            },
+            {
+                question: "เป้าหมายในชีวิตของคุณคืออะไร?",
+                options: [
+                    { text: "แก้ปัญหาที่ซับซ้อนและพัฒนานวัตกรรม", type: "logic" },
+                    { text: "สร้างสรรค์ผลงานที่มีคุณค่าทางศิลปะ", type: "creative" },
+                    { text: "ช่วยเหลือสังคมและสร้างความเปลี่ยนแปลง", type: "social" },
+                    { text: "สร้างสิ่งของที่เป็นประโยชน์ต่อชีวิตประจำวัน", type: "practical" }
+                ]
+            }
+        ];
+
+        // ข้อมูลผลลัพธ์ (สายการเรียน/อาชีพ)
+        const results = {
+            logic: {
+                title: "สายวิทยาศาสตร์-คณิตศาสตร์",
+                icon: "fas fa-calculator",
+                description: "คุณเป็นคนที่มีเหตุผล ชอบคิดวิเคราะห์ และมีระบบในการแก้ปัญหา คุณมักจะสนใจในรายละเอียดและหลักการทางวิทยาศาสตร์ ซึ่งเหมาะกับการเรียนในสายวิทยาศาสตร์-คณิตศาสตร์",
+                reason: "จากการวิเคราะห์พบว่าคุณมีลักษณะนิสัยที่ชอบคิดวิเคราะห์ แก้ปัญหาที่ซับซ้อน และมีระบบ ซึ่งเป็นคุณสมบัติสำคัญของคนที่เหมาะกับสายวิทยาศาสตร์-คณิตศาสตร์",
+                recommendations: [
+                    "วิศวกรรมศาสตร์ (คอมพิวเตอร์, อุตสาหการ, เคมี)",
+                    "วิทยาศาสตร์ (ฟิสิกส์, เคมี, คณิตศาสตร์)",
+                    "แพทย์ศาสตร์ ทันตแพทย์ศาสตร์",
+                    "เทคโนโลยีสารสนเทศ",
+                    "สถาปัตยกรรมศาสตร์"
+                ],
+                careers: [
+                    "วิศวกร",
+                    "นักวิทยาศาสตร์",
+                    "แพทย์",
+                    "โปรแกรมเมอร์",
+                    "นักวิเคราะห์ข้อมูล"
+                ]
+            },
+            creative: {
+                title: "สายศิลป์-ภาษาหรือศิลปะ",
+                icon: "fas fa-palette",
+                description: "คุณเป็นคนที่มีความคิดสร้างสรรค์ อ่อนไหวต่อศิลปะและความงาม มีจินตนาการสูง และสามารถแสดงออกผ่านงานศิลปะหรือภาษาได้ดี ซึ่งเหมาะกับการเรียนในสายศิลป์-ภาษาหรือศิลปะ",
+                reason: "จากการวิเคราะห์พบว่าคุณมีลักษณะนิสัยที่ชอบสร้างสรรค์ผลงาน ศิลปะ การออกแบบ และมีจินตนาการสูง ซึ่งเป็นคุณสมบัติสำคัญของคนที่เหมาะกับสายศิลป์-ภาษาหรือศิลปะ",
+                recommendations: [
+                    "ศิลปกรรมศาสตร์ (ทัศนศิลป์, ดนตรี, นาฏศิลป์)",
+                    "มนุษยศาสตร์ (ภาษาไทย, ภาษาต่างประเทศ, ประวัติศาสตร์)",
+                    "นิเทศศาสตร์ วารสารศาสตร์",
+                    "การออกแบบกราฟิก แอนิเมชัน",
+                    "สถาปัตยกรรมศาสตร์ (ออกแบบภายใน)"
+                ],
+                careers: [
+                    "นักออกแบบกราฟิก",
+                    "ศิลปิน",
+                    "นักเขียน",
+                    "ผู้กำกับ",
+                    "นักแปล"
+                ]
+            },
+            social: {
+                title: "สายสังคมศาสตร์หรือมนุษย์ศาสตร์",
+                icon: "fas fa-users",
+                description: "คุณเป็นคนที่ชอบเข้าสังคม เข้าใจผู้อื่น และมีความต้องการช่วยเหลือสังคม คุณมักจะสนใจในพฤติกรรมมนุษย์และความสัมพันธ์ทางสังคม ซึ่งเหมาะกับการเรียนในสายสังคมศาสตร์หรือมนุษย์ศาสตร์",
+                reason: "จากการวิเคราะห์พบว่าคุณมีลักษณะนิสัยที่ชอบช่วยเหลือ พูดคุยกับคนอื่น และเข้าใจผู้อื่น ซึ่งเป็นคุณสมบัติสำคัญของคนที่เหมาะกับสายสังคมศาสตร์หรือมนุษย์ศาสตร์",
+                recommendations: [
+                    "สังคมศาสตร์ (รัฐศาสตร์, เศรษฐศาสตร์, สังคมวิทยา)",
+                    "มนุษยศาสตร์ (จิตวิทยา, ปรัชญา)",
+                    "ครุศาสตร์ ศึกษาศาสตร์",
+                    "นิติศาสตร์",
+                    "รัฐประศาสนศาสตร์"
+                ],
+                careers: [
+                    "ครู อาจารย์",
+                    "นักจิตวิทยา",
+                    "นักสังคมสงเคราะห์",
+                    "นักกฎหมาย",
+                    "พนักงานรัฐวิสาหกิจ"
+                ]
+            },
+            practical: {
+                title: "สายอาชีพหรืออาชีวศึกษา",
+                icon: "fas fa-tools",
+                description: "คุณเป็นคนที่ชอบลงมือทำ ชอบสร้างสิ่งของด้วยมือตัวเอง และมองหาวิธีการที่เป็นรูปธรรมในการแก้ปัญหา คุณมักจะเรียนรู้ได้ดีจากการปฏิบัติจริง ซึ่งเหมาะกับการเรียนในสายอาชีพหรืออาชีวศึกษา",
+                reason: "จากการวิเคราะห์พบว่าคุณมีลักษณะนิสัยที่ชอบลงมือทำ สร้างสิ่งของ และจัดการระบบ ซึ่งเป็นคุณสมบัติสำคัญของคนที่เหมาะกับสายอาชีพหรืออาชีวศึกษา",
+                recommendations: [
+                    "อาชีวศึกษา (ช่างอุตสาหกรรม, ช่างก่อสร้าง, ช่างไฟฟ้า)",
+                    "เทคโนโลยีอุตสาหกรรม",
+                    "เกษตรศาสตร์",
+                    "พยาบาลศาสตร์",
+                    "การจัดการท่องเที่ยวและโรงแรม"
+                ],
+                careers: [
+                    "ช่างเทคนิค",
+                    "นักประดิษฐ์",
+                    "เกษตรกร",
+                    "เชฟ",
+                    "ช่างภาพ"
+                ]
+            }
+        };
+
+        // ตัวแปรเก็บสถานะ
+        let currentQuestion = 0;
+        let answers = [];
+        let scores = {
+            logic: 0,
+            creative: 0,
+            social: 0,
+            practical: 0
+        };
+
+        // DOM Elements
+        const introContainer = document.getElementById('introContainer');
+        const quizContainer = document.getElementById('quizContainer');
+        const resultContainer = document.getElementById('resultContainer');
+        const questionContainer = document.getElementById('questionContainer');
+        const stepIndicator = document.getElementById('stepIndicator');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+
+        // เริ่มแบบทดสอบ
+        startBtn.addEventListener('click', startQuiz);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // ฟังก์ชันเริ่มแบบทดสอบ
+        function startQuiz() {
+            introContainer.style.display = 'none';
+            quizContainer.style.display = 'block';
+            resultContainer.style.display = 'none';
+            
+            // สร้าง step indicators
+            createStepIndicators();
+            
+            // แสดงคำถามแรก
+            showQuestion();
+        }
+
+        // สร้าง step indicators
+        function createStepIndicators() {
+            stepIndicator.innerHTML = '';
+            for (let i = 0; i < questions.length; i++) {
+                const step = document.createElement('div');
+                step.className = 'step';
+                if (i === 0) step.classList.add('active');
+                step.textContent = i + 1;
+                stepIndicator.appendChild(step);
+            }
+        }
+
+        // แสดงคำถาม
+        function showQuestion() {
+            // อัพเดท step indicator
+            updateStepIndicator();
+            
+            const question = questions[currentQuestion];
+            questionContainer.innerHTML = `
+                <div class="question">
+                    <h3>คำถามที่ ${currentQuestion + 1}: ${question.question}</h3>
+                    <div class="options">
+                        ${question.options.map((option, index) => `
+                            <div class="option" data-index="${index}" data-type="${option.type}">
+                                <div class="option-icon">${String.fromCharCode(65 + index)}</div>
+                                <div class="option-text">${option.text}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            // เลือกคำตอบที่เคยตอบไว้ (ถ้ามี)
+            if (answers[currentQuestion] !== undefined) {
+                const selectedOption = document.querySelector(`.option[data-index="${answers[currentQuestion]}"]`);
+                if (selectedOption) {
+                    selectedOption.classList.add('selected');
+                }
+            }
+            
+            // เพิ่ม event listener ให้กับตัวเลือก
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', selectOption);
+            });
+            
+            // อัพเดทสถานะปุ่ม
+            updateButtons();
+        }
+
+        // เลือกตัวเลือก
+        function selectOption(e) {
+            const optionIndex = parseInt(e.currentTarget.getAttribute('data-index'));
+            const optionType = e.currentTarget.getAttribute('data-type');
+            
+            // ล้างการเลือกทั้งหมดในคำถามนี้
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // เลือกตัวเลือกปัจจุบัน
+            e.currentTarget.classList.add('selected');
+            
+            // บันทึกคำตอบ
+            answers[currentQuestion] = optionIndex;
+            
+            // อัพเดทปุ่มต่อไป
+            updateButtons();
+        }
+
+        // อัพเดท step indicator
+        function updateStepIndicator() {
+            const steps = document.querySelectorAll('.step');
+            steps.forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                if (index === currentQuestion) {
+                    step.classList.add('active');
+                } else if (index < currentQuestion) {
+                    step.classList.add('completed');
+                }
+            });
+        }
+
+        // อัพเดทปุ่มนำทาง
+        function updateButtons() {
+            // ปุ่มย้อนกลับ
+            prevBtn.disabled = currentQuestion === 0;
+            
+            // ปุ่มต่อไปหรือส่งคำตอบ
+            const hasAnswer = answers[currentQuestion] !== undefined;
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.textContent = 'ดูผลลัพธ์';
+                nextBtn.disabled = !hasAnswer;
+            } else {
+                nextBtn.textContent = 'ต่อไป';
+                nextBtn.disabled = !hasAnswer;
+            }
+        }
+
+        // ฟังก์ชันคำนวณผลลัพธ์
+        function calculateResult() {
+            // รีเซ็ตคะแนน
+            scores = {
+                logic: 0,
+                creative: 0,
+                social: 0,
+                practical: 0
+            };
+            
+            // นับคะแนนจากคำตอบ
+            answers.forEach((answerIndex, questionIndex) => {
+                if (answerIndex !== undefined) {
+                    const question = questions[questionIndex];
+                    const selectedOption = question.options[answerIndex];
+                    scores[selectedOption.type]++;
+                }
+            });
+            
+            // หาประเภทที่ได้คะแนนสูงสุด
+            let maxScore = 0;
+            let resultType = 'logic';
+            
+            for (const type in scores) {
+                if (scores[type] > maxScore) {
+                    maxScore = scores[type];
+                    resultType = type;
+                }
+            }
+            
+            return resultType;
+        }
+
+        // แสดงผลลัพธ์
+        function showResult() {
+            const resultType = calculateResult();
+            const result = results[resultType];
+            
+            document.getElementById('resultContent').innerHTML = `
+                <div class="result-desc">
+                    <p><strong>${result.title}</strong></p>
+                    <p>${result.description}</p>
+                    <p><strong>เหตุผลที่แนะนำ:</strong> ${result.reason}</p>
+                </div>
+                <div class="recommendation">
+                    <h4><i class="fas fa-graduation-cap"></i> สาขาวิชาแนะนำ:</h4>
+                    <ul>
+                        ${result.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+                    </ul>
+                </div>
+                <div class="recommendation">
+                    <h4><i class="fas fa-briefcase"></i> อาชีพที่เกี่ยวข้อง:</h4>
+                    <ul>
+                        ${result.careers.map(career => `<li>${career}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+            
+            quizContainer.style.display = 'none';
+            resultContainer.style.display = 'block';
+        }
+
+        // เริ่มทำแบบทดสอบใหม่
+        function restartQuiz() {
+            currentQuestion = 0;
+            answers = [];
+            scores = {
+                logic: 0,
+                creative: 0,
+                social: 0,
+                practical: 0
+            };
+            
+            startQuiz();
+        }
+
+        // Event Listeners สำหรับปุ่มนำทาง
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (answers[currentQuestion] === undefined) {
+                alert('กรุณาเลือกคำตอบก่อนดำเนินการต่อ');
+                return;
+            }
+            
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            } else {
+                showResult();
+            }
+        });
+
+        // แสดงคำแนะนำเริ่มต้น
+        console.log("เว็บไซต์แนะแนวการศึกษาพร้อมใช้งาน!");
+        console.log("แนวคิด: แบบทดสอบสั้นๆ 8 ข้อเพื่อวิเคราะห์บุคลิกภาพและแนะนำสายการเรียน");
+        console.log("ระบบ: ใช้ if-else ในการคำนวณผลลัพธ์จากคำตอบผู้ใช้งาน");
+    </script>
+</body>
+</html>
